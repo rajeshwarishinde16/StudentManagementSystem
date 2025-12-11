@@ -1,0 +1,83 @@
+{% extends 'students/base.html' %}
+
+{% block title %}Access Denied - Student Management System{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+    <div class="mb-4">
+        <i class="bi bi-shield-x" style="font-size: 6rem; color: #e74a3b;"></i>
+    </div>
+    
+    <h1 class="display-4 text-danger mb-3">Access Denied</h1>
+    <p class="lead text-muted mb-4">
+        You don't have permission to access this feature.
+    </p>
+
+    <div class="alert alert-warning mx-auto" style="max-width: 600px;">
+        <h5><i class="bi bi-info-circle"></i> Your Current Role</h5>
+        <p class="mb-0">
+            You are logged in as: 
+            {% if user_role == 'admin' %}
+                <strong class="text-danger">Administrator</strong>
+            {% elif user_role == 'teacher' %}
+                <strong class="text-success">Teacher</strong>
+            {% elif user_role == 'student' %}
+                <strong class="text-primary">Student</strong>
+            {% else %}
+                <strong>{{ user_role|title }}</strong>
+            {% endif %}
+        </p>
+    </div>
+
+    <div class="card mx-auto mt-4" style="max-width: 700px;">
+        <div class="card-body">
+            <h5 class="card-title"><i class="bi bi-key"></i> Permission Levels</h5>
+            <div class="row text-start mt-3">
+                <div class="col-md-4">
+                    <h6 class="text-danger"><i class="bi bi-shield-fill-check"></i> Administrator</h6>
+                    <ul class="small">
+                        <li>Manage all students</li>
+                        <li>Create/edit/delete assignments</li>
+                        <li>Grade all submissions</li>
+                        <li>Full system access</li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h6 class="text-success"><i class="bi bi-person-badge"></i> Teacher</h6>
+                    <ul class="small">
+                        <li>Add/edit students</li>
+                        <li>Create/edit assignments</li>
+                        <li>Grade submissions</li>
+                        <li>View statistics</li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h6 class="text-primary"><i class="bi bi-person"></i> Student</h6>
+                    <ul class="small">
+                        <li>View assignments</li>
+                        <li>Submit work</li>
+                        <li>View own grades</li>
+                        <li>Track progress</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a href="{% url 'home' %}" class="btn btn-primary btn-lg me-2">
+            <i class="bi bi-house"></i> Go to Dashboard
+        </a>
+        <a href="{% url 'profile' %}" class="btn btn-secondary btn-lg">
+            <i class="bi bi-person"></i> View My Profile
+        </a>
+    </div>
+
+    <div class="mt-4">
+        <p class="text-muted">
+            <i class="bi bi-question-circle"></i> Need different access? Contact your administrator.
+        </p>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,101 @@
+{% extends 'students/base.html' %}
+
+{% block title %}Attendance History - {{ student.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1><i class="bi bi-clock-history"></i> Attendance History</h1>
+            <p class="lead">{{ student.name }} - {{ student.course }}</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'home' %}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Back
+            </a>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-success shadow">
+                <div class="card-body text-center">
+                    <h3>{{ stats.present }}</h3>
+                    <p class="mb-0">Present</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-danger shadow">
+                <div class="card-body text-center">
+                    <h3>{{ stats.absent }}</h3>
+                    <p class="mb-0">Absent</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning shadow">
+                <div class="card-body text-center">
+                    <h3>{{ stats.late }}</h3>
+                    <p class="mb-0">Late</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-primary shadow">
+                <div class="card-body text-center">
+                    <h3>{{ stats.attendance_percentage }}%</h3>
+                    <p class="mb-0">Attendance Rate</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attendance Records -->
+    {% if records %}
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="bi bi-calendar3"></i> Attendance Records</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in records %}
+                        <tr>
+                            <td>{{ record.date }}</td>
+                            <td>
+                                {% if record.status == 'present' %}
+                                    <span class="badge bg-success"><i class="bi bi-check-circle"></i> Present</span>
+                                {% elif record.status == 'absent' %}
+                                    <span class="badge bg-danger"><i class="bi bi-x-circle"></i> Absent</span>
+                                {% elif record.status == 'late' %}
+                                    <span class="badge bg-warning"><i class="bi bi-clock"></i> Late</span>
+                                {% else %}
+                                    <span class="badge bg-info"><i class="bi bi-info-circle"></i> Excused</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ record.remarks|default:"—" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> No attendance records found for this student.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+

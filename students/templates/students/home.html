@@ -1,0 +1,285 @@
+{% extends 'students/base.html' %}
+
+{% block title %}Home - Student Management System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="row align-items-center">
+        <div class="col-md-4">
+            <h1><i class="bi bi-people-fill"></i> Students List</h1>
+        </div>
+        <div class="col-md-8 text-end">
+            <a href="{% url 'dashboard' %}" class="btn btn-info">
+                <i class="bi bi-graph-up"></i> Dashboard
+            </a>
+            <a href="{% url 'export_students_excel' %}" class="btn btn-success">
+                <i class="bi bi-file-earmark-excel"></i> Excel
+            </a>
+            <a href="{% url 'export_students_pdf' %}" class="btn btn-danger">
+                <i class="bi bi-file-earmark-pdf"></i> PDF
+            </a>
+            {% if is_admin or is_teacher %}
+            <a href="{% url 'add_student' %}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Add Student
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Search and Filter Bar -->
+<div class="card mb-4 shadow-sm">
+    <div class="card-body">
+        <form method="GET" action="{% url 'home' %}">
+            <div class="row g-3">
+                <!-- Search -->
+                <div class="col-md-4">
+                    <label class="form-label">Search:</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" 
+                               name="search" 
+                               class="form-control" 
+                               placeholder="Name, email, or course..." 
+                               value="{{ search_query }}">
+                    </div>
+                </div>
+
+                <!-- Course Filter -->
+                <div class="col-md-2">
+                    <label class="form-label">Course:</label>
+                    <select name="course" class="form-select">
+                        <option value="">All Courses</option>
+                        {% for course in courses %}
+                            <option value="{{ course }}" {% if course == selected_course %}selected{% endif %}>
+                                {{ course }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Grade Filter -->
+                <div class="col-md-2">
+                    <label class="form-label">Grade:</label>
+                    <select name="grade" class="form-select">
+                        <option value="">All Grades</option>
+                        {% for grade in grades %}
+                            <option value="{{ grade }}" {% if grade == selected_grade %}selected{% endif %}>
+                                {{ grade }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Sort By -->
+                <div class="col-md-2">
+                    <label class="form-label">Sort By:</label>
+                    <select name="sort_by" class="form-select">
+                        <option value="name" {% if sort_by == 'name' %}selected{% endif %}>Name</option>
+                        <option value="email" {% if sort_by == 'email' %}selected{% endif %}>Email</option>
+                        <option value="course" {% if sort_by == 'course' %}selected{% endif %}>Course</option>
+                        <option value="grade" {% if sort_by == 'grade' %}selected{% endif %}>Grade</option>
+                        <option value="enrollment_date" {% if sort_by == 'enrollment_date' %}selected{% endif %}>Date</option>
+                    </select>
+                </div>
+
+                <!-- Sort Order -->
+                <div class="col-md-2">
+                    <label class="form-label">Order:</label>
+                    <div class="d-grid">
+                        <button type="submit" name="sort_order" value="{% if sort_order == 'asc' %}desc{% else %}asc{% endif %}" 
+                                class="btn btn-outline-primary">
+                            {% if sort_order == 'asc' %}
+                                <i class="bi bi-sort-alpha-down"></i> A-Z
+                            {% else %}
+                                <i class="bi bi-sort-alpha-up"></i> Z-A
+                            {% endif %}
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-3">
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-funnel"></i> Apply Filters
+                    </button>
+                    <a href="{% url 'home' %}" class="btn btn-secondary">
+                        <i class="bi bi-x-circle"></i> Clear
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3 class="text-primary">{{ students|length }}</h3>
+                <p class="text-muted mb-0">Total Students</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3 class="text-success">
+                    {% with a_students=students|length %}
+                        {% if a_students > 0 %}
+                            {{ students|length }}
+                        {% else %}
+                            0
+                        {% endif %}
+                    {% endwith %}
+                </h3>
+                <p class="text-muted mb-0">Active Records</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3 class="text-info">
+                    {% if students %}
+                        {{ students.0.course|default:"N/A" }}
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </h3>
+                <p class="text-muted mb-0">Popular Course</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Students Table -->
+{% if students %}
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th><i class="bi bi-person-circle"></i> Photo</th>
+                <th><i class="bi bi-person"></i> Name</th>
+                <th><i class="bi bi-envelope"></i> Email</th>
+                <th><i class="bi bi-telephone"></i> Phone</th>
+                <th><i class="bi bi-book"></i> Course</th>
+                <th><i class="bi bi-award"></i> Grade</th>
+                <th class="text-center"><i class="bi bi-gear"></i> Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in students %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>
+                    {% if student.profile_picture %}
+                        <img src="/media/{{ student.profile_picture }}" 
+                             alt="{{ student.name }}" 
+                             class="rounded-circle"
+                             style="width: 40px; height: 40px; object-fit: cover;">
+                    {% else %}
+                        <div class="rounded-circle bg-secondary d-inline-flex align-items-center justify-content-center text-white" 
+                             style="width: 40px; height: 40px;">
+                            {{ student.name|first|upper }}
+                        </div>
+                    {% endif %}
+                </td>
+                <td><strong>{{ student.name }}</strong></td>
+                <td>{{ student.email }}</td>
+                <td>{{ student.phone }}</td>
+                <td><span class="badge bg-info">{{ student.course }}</span></td>
+                <td>
+                    {% if student.grade == 'A+' or student.grade == 'A' %}
+                        <span class="badge bg-success">{{ student.grade }}</span>
+                    {% elif student.grade == 'B+' or student.grade == 'B' or student.grade == 'B-' %}
+                        <span class="badge bg-primary">{{ student.grade }}</span>
+                    {% elif student.grade == 'C+' or student.grade == 'C' or student.grade == 'C-' %}
+                        <span class="badge bg-warning">{{ student.grade }}</span>
+                    {% else %}
+                        <span class="badge bg-danger">{{ student.grade }}</span>
+                    {% endif %}
+                </td>
+                <td class="text-center">
+                    <div class="btn-group" role="group">
+                        <a href="{% url 'student_detail' student.id %}" 
+                           class="btn btn-sm btn-info" 
+                           title="View Details">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                        <a href="{% url 'student_attendance' student.id %}" 
+                           class="btn btn-sm btn-warning" 
+                           title="Attendance">
+                            <i class="bi bi-calendar-check"></i>
+                        </a>
+                        {% if is_admin or is_teacher %}
+                        <a href="{% url 'mark_attendance' student.id %}" 
+                           class="btn btn-sm btn-primary" 
+                           title="Mark Attendance">
+                            <i class="bi bi-check-circle"></i>
+                        </a>
+                        <a href="{% url 'edit_student' student.id %}" 
+                           class="btn btn-sm btn-success" 
+                           title="Edit">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        {% endif %}
+                        {% if is_admin %}
+                        <button type="button" 
+                                class="btn btn-sm btn-danger" 
+                                data-bs-toggle="modal" 
+                                data-bs-target="#deleteModal{{ student.id }}"
+                                title="Delete">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            
+            <!-- Delete Confirmation Modal -->
+            <div class="modal fade" id="deleteModal{{ student.id }}" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Confirm Delete</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p>Are you sure you want to delete <strong>{{ student.name }}</strong>?</p>
+                            <p class="text-danger"><i class="bi bi-exclamation-triangle"></i> This action cannot be undone.</p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <form method="POST" action="{% url 'delete_student' student.id %}" style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="text-center py-5">
+    <i class="bi bi-inbox" style="font-size: 4rem; color: #ccc;"></i>
+    <h3 class="mt-3 text-muted">No Students Found</h3>
+    {% if search_query %}
+        <p>No results for "{{ search_query }}". Try a different search term.</p>
+        <a href="{% url 'home' %}" class="btn btn-primary">Clear Search</a>
+    {% else %}
+        <p>Start by adding your first student!</p>
+        <a href="{% url 'add_student' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Add Student
+        </a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
+

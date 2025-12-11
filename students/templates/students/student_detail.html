@@ -1,0 +1,225 @@
+{% extends 'students/base.html' %}
+
+{% block title %}{{ student.name }} - Student Details{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h1><i class="bi bi-person-badge"></i> Student Details</h1>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'home' %}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Back to List
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <!-- Student Profile Card -->
+        <div class="card mb-4">
+            <div class="card-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                <h4 class="mb-0"><i class="bi bi-person-circle"></i> {{ student.name }}</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <h6 class="text-muted mb-2">
+                                <i class="bi bi-envelope-fill"></i> Email Address
+                            </h6>
+                            <p class="h5">{{ student.email }}</p>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h6 class="text-muted mb-2">
+                                <i class="bi bi-telephone-fill"></i> Phone Number
+                            </h6>
+                            <p class="h5">{{ student.phone }}</p>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h6 class="text-muted mb-2">
+                                <i class="bi bi-calendar-fill"></i> Enrollment Date
+                            </h6>
+                            <p class="h5">{{ student.enrollment_date|date:"F d, Y" }}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <h6 class="text-muted mb-2">
+                                <i class="bi bi-book-fill"></i> Course
+                            </h6>
+                            <p><span class="badge bg-info" style="font-size: 1.1rem; padding: 10px 20px;">{{ student.course }}</span></p>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h6 class="text-muted mb-2">
+                                <i class="bi bi-award-fill"></i> Grade
+                            </h6>
+                            <p>
+                                {% if student.grade == 'A+' or student.grade == 'A' %}
+                                    <span class="badge bg-success" style="font-size: 1.5rem; padding: 15px 25px;">{{ student.grade }}</span>
+                                {% elif student.grade == 'B+' or student.grade == 'B' or student.grade == 'B-' %}
+                                    <span class="badge bg-primary" style="font-size: 1.5rem; padding: 15px 25px;">{{ student.grade }}</span>
+                                {% elif student.grade == 'C+' or student.grade == 'C' or student.grade == 'C-' %}
+                                    <span class="badge bg-warning" style="font-size: 1.5rem; padding: 15px 25px;">{{ student.grade }}</span>
+                                {% else %}
+                                    <span class="badge bg-danger" style="font-size: 1.5rem; padding: 15px 25px;">{{ student.grade }}</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h6 class="text-muted mb-2">
+                                <i class="bi bi-hash"></i> Student ID
+                            </h6>
+                            <p class="text-muted"><small>{{ student.id }}</small></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title mb-3"><i class="bi bi-gear"></i> Actions</h5>
+                <div class="d-grid gap-2 d-md-flex">
+                    {% if is_admin or is_teacher %}
+                    <a href="{% url 'edit_student' student.id %}" class="btn btn-success btn-lg">
+                        <i class="bi bi-pencil-square"></i> Edit Student
+                    </a>
+                    {% endif %}
+                    {% if is_admin %}
+                    <button type="button" 
+                            class="btn btn-danger btn-lg" 
+                            data-bs-toggle="modal" 
+                            data-bs-target="#deleteModal">
+                        <i class="bi bi-trash"></i> Delete Student
+                    </button>
+                    {% endif %}
+                    <a href="{% url 'home' %}" class="btn btn-secondary btn-lg {% if is_admin or is_teacher %}ms-auto{% endif %}">
+                        <i class="bi bi-arrow-left"></i> Back to List
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Performance Info Card -->
+        <div class="card mt-4" style="background: linear-gradient(135deg, #36b9cc 0%, #258391 100%); color: white;">
+            <div class="card-body">
+                <h5><i class="bi bi-graph-up"></i> Performance Summary</h5>
+                <div class="row text-center mt-3">
+                    <div class="col-md-4">
+                        <h3>
+                            {% if student.grade == 'A+' or student.grade == 'A' %}
+                                Excellent
+                            {% elif student.grade == 'B+' or student.grade == 'B' or student.grade == 'B-' %}
+                                Good
+                            {% elif student.grade == 'C+' or student.grade == 'C' or student.grade == 'C-' %}
+                                Average
+                            {% else %}
+                                Needs Improvement
+                            {% endif %}
+                        </h3>
+                        <p class="mb-0">Status</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h3>{{ student.course }}</h3>
+                        <p class="mb-0">Program</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h3>Active</h3>
+                        <p class="mb-0">Enrollment</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Assignment Submissions -->
+        <div class="card mt-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-clipboard-check"></i> Assignment Submissions</h5>
+            </div>
+            <div class="card-body">
+                {% if submissions %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Assignment</th>
+                                <th>Submitted</th>
+                                <th>Status</th>
+                                <th>Score</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for submission in submissions %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>{{ submission.assignment_title }}</td>
+                                <td>{{ submission.submission_date|date:"M d, Y" }}</td>
+                                <td>
+                                    {% if submission.status == 'graded' %}
+                                        <span class="badge bg-success">Graded</span>
+                                    {% elif submission.status == 'submitted' %}
+                                        <span class="badge bg-warning">Submitted</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Pending</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if submission.marks_obtained is not None %}
+                                        <strong>{{ submission.marks_obtained }}/{{ submission.total_marks }}</strong>
+                                    {% else %}
+                                        <span class="text-muted">Not graded</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-inbox" style="font-size: 3rem; color: #ccc;"></i>
+                    <p class="text-muted mt-2">No submissions yet</p>
+                    <a href="{% url 'assignment_list' %}" class="btn btn-primary btn-sm">
+                        <i class="bi bi-clipboard-check"></i> View Assignments
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirm Delete</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete <strong>{{ student.name }}</strong>?</p>
+                <p class="text-danger"><i class="bi bi-exclamation-triangle"></i> This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form method="POST" action="{% url 'delete_student' student.id %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

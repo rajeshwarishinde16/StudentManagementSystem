@@ -1,0 +1,76 @@
+{% extends 'students/base.html' %}
+
+{% block title %}Submit Assignment - Student Management System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-upload"></i> Submit Assignment</h1>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <!-- Assignment Info -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-clipboard-check"></i> {{ assignment.title }}</h5>
+            </div>
+            <div class="card-body">
+                <p>{{ assignment.description }}</p>
+                <div class="row">
+                    <div class="col-md-4">
+                        <strong>Course:</strong> {{ assignment.course }}
+                    </div>
+                    <div class="col-md-4">
+                        <strong>Due Date:</strong> {{ assignment.due_date }}
+                    </div>
+                    <div class="col-md-4">
+                        <strong>Total Marks:</strong> {{ assignment.total_marks }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Submission Form -->
+        <div class="card">
+            <div class="card-body">
+                <form method="POST" action="{% url 'submit_assignment' assignment.id %}">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="student_id" class="form-label">
+                            <i class="bi bi-person"></i> Select Student *
+                        </label>
+                        <select name="student_id" id="student_id" class="form-control" required>
+                            <option value="">-- Select a student --</option>
+                            {% for student in students %}
+                            <option value="{{ student.id }}">{{ student.name }} ({{ student.email }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.submission_text.id_for_label }}" class="form-label">
+                            <i class="bi bi-file-text"></i> Your Submission *
+                        </label>
+                        {{ form.submission_text }}
+                        {% if form.submission_text.errors %}
+                            <div class="text-danger">{{ form.submission_text.errors }}</div>
+                        {% endif %}
+                        <small class="text-muted">Enter your answer or submission text here</small>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'assignment_detail' assignment.id %}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle"></i> Submit Assignment
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

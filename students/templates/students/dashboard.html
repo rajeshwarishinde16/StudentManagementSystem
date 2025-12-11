@@ -1,0 +1,339 @@
+{% extends 'students/base.html' %}
+
+{% block title %}Dashboard - Student Management System{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-4">
+                <i class="bi bi-graph-up"></i> Statistics Dashboard
+            </h1>
+            <p class="lead text-muted">Overview of your Student Management System</p>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary mb-3 shadow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title text-uppercase">Total Students</h6>
+                            <h2 class="mb-0">{{ stats.total_students }}</h2>
+                        </div>
+                        <div class="fs-1">
+                            <i class="bi bi-people-fill"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-white bg-success mb-3 shadow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title text-uppercase">Assignments</h6>
+                            <h2 class="mb-0">{{ stats.total_assignments }}</h2>
+                        </div>
+                        <div class="fs-1">
+                            <i class="bi bi-journal-check"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-white bg-info mb-3 shadow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title text-uppercase">Submissions</h6>
+                            <h2 class="mb-0">{{ stats.total_submissions }}</h2>
+                        </div>
+                        <div class="fs-1">
+                            <i class="bi bi-file-earmark-text"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-white bg-warning mb-3 shadow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title text-uppercase">Today's Attendance</h6>
+                            <h2 class="mb-0">{{ stats.attendance_percentage }}%</h2>
+                        </div>
+                        <div class="fs-1">
+                            <i class="bi bi-calendar-check"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row mb-4">
+        <!-- Course Distribution Chart -->
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-pie-chart"></i> Students by Course</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="courseChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grade Distribution Chart -->
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-bar-chart"></i> Students by Grade</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="gradeChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Submission Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-clipboard-data"></i> Assignment Submissions</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="submissionChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendance Today -->
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0"><i class="bi bi-calendar3"></i> Today's Attendance</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="attendanceChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats Table -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="bi bi-table"></i> Quick Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Metric</th>
+                                    <th>Count</th>
+                                    <th>Percentage</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Graded Submissions</strong></td>
+                                    <td>{{ stats.graded_submissions }}</td>
+                                    <td>
+                                        {% if stats.total_submissions > 0 %}
+                                            {{ stats.graded_submissions|floatformat:0 }}%
+                                        {% else %}
+                                            0%
+                                        {% endif %}
+                                    </td>
+                                    <td><span class="badge bg-success">Active</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Pending Submissions</strong></td>
+                                    <td>{{ stats.pending_submissions }}</td>
+                                    <td>-</td>
+                                    <td><span class="badge bg-warning">Pending</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Today Present</strong></td>
+                                    <td>{{ stats.today_present }}</td>
+                                    <td>{{ stats.attendance_percentage }}%</td>
+                                    <td><span class="badge bg-success">Present</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Today Absent</strong></td>
+                                    <td>{{ stats.today_absent }}</td>
+                                    <td>
+                                        {% if stats.today_attendance > 0 %}
+                                            {{ stats.today_absent|floatformat:0 }}%
+                                        {% else %}
+                                            0%
+                                        {% endif %}
+                                    </td>
+                                    <td><span class="badge bg-danger">Absent</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<script>
+    // Course Distribution Chart
+    const courseCtx = document.getElementById('courseChart').getContext('2d');
+    const courseChart = new Chart(courseCtx, {
+        type: 'doughnut',
+        data: {
+            labels: {{ stats.course_distribution.keys|safe }},
+            datasets: [{
+                data: {{ stats.course_distribution.values|safe }},
+                backgroundColor: [
+                    '#4e73df', '#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b',
+                    '#858796', '#5a5c69', '#2e59d9', '#17a673', '#2c9faf'
+                ],
+                borderWidth: 2,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'right',
+                }
+            }
+        }
+    });
+
+    // Grade Distribution Chart
+    const gradeCtx = document.getElementById('gradeChart').getContext('2d');
+    const gradeChart = new Chart(gradeCtx, {
+        type: 'bar',
+        data: {
+            labels: {{ stats.grade_distribution.keys|safe }},
+            datasets: [{
+                label: 'Number of Students',
+                data: {{ stats.grade_distribution.values|safe }},
+                backgroundColor: '#1cc88a',
+                borderColor: '#17a673',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+
+    // Submission Statistics Chart
+    const submissionCtx = document.getElementById('submissionChart').getContext('2d');
+    const submissionChart = new Chart(submissionCtx, {
+        type: 'pie',
+        data: {
+            labels: ['Graded', 'Pending'],
+            datasets: [{
+                data: [{{ stats.graded_submissions }}, {{ stats.pending_submissions }}],
+                backgroundColor: ['#1cc88a', '#f6c23e'],
+                borderWidth: 2,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                }
+            }
+        }
+    });
+
+    // Attendance Chart
+    const attendanceCtx = document.getElementById('attendanceChart').getContext('2d');
+    const attendanceChart = new Chart(attendanceCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Present', 'Absent'],
+            datasets: [{
+                data: [{{ stats.today_present }}, {{ stats.today_absent }}],
+                backgroundColor: ['#1cc88a', '#e74a3b'],
+                borderWidth: 2,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                }
+            }
+        }
+    });
+</script>
+
+<style>
+    .card {
+        transition: transform 0.2s;
+    }
+    
+    .card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .bg-primary {
+        background-color: #4e73df !important;
+    }
+    
+    .bg-success {
+        background-color: #1cc88a !important;
+    }
+    
+    .bg-info {
+        background-color: #36b9cc !important;
+    }
+    
+    .bg-warning {
+        background-color: #f6c23e !important;
+    }
+</style>
+{% endblock %}
+

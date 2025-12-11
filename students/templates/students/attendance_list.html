@@ -1,0 +1,134 @@
+{% extends 'students/base.html' %}
+
+{% block title %}Attendance - Student Management System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <h1><i class="bi bi-calendar-check"></i> Attendance Management</h1>
+        </div>
+        <div class="col-md-6 text-end">
+            <a href="{% url 'export_attendance_excel' %}?date={{ selected_date }}" class="btn btn-success">
+                <i class="bi bi-file-earmark-excel"></i> Export to Excel
+            </a>
+        </div>
+    </div>
+
+    <!-- Date Selector -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    <label for="date" class="form-label">Select Date:</label>
+                    <input type="date" class="form-control" id="date" name="date" value="{{ selected_date }}">
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> View
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Marked Attendance -->
+    {% if records %}
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0"><i class="bi bi-check-circle"></i> Marked Attendance ({{ records|length }})</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Student Name</th>
+                            <th>Status</th>
+                            <th>Remarks</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in records %}
+                        <tr>
+                            <td>
+                                <strong>{{ record.student_name }}</strong>
+                            </td>
+                            <td>
+                                {% if record.status == 'present' %}
+                                    <span class="badge bg-success">Present</span>
+                                {% elif record.status == 'absent' %}
+                                    <span class="badge bg-danger">Absent</span>
+                                {% elif record.status == 'late' %}
+                                    <span class="badge bg-warning">Late</span>
+                                {% else %}
+                                    <span class="badge bg-info">Excused</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ record.remarks|default:"—" }}</td>
+                            <td>
+                                <a href="{% url 'mark_attendance' record.student_id %}" 
+                                   class="btn btn-sm btn-primary"
+                                   title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{% url 'student_attendance' record.student_id %}" 
+                                   class="btn btn-sm btn-info"
+                                   title="View History">
+                                    <i class="bi bi-clock-history"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Unmarked Students -->
+    {% if unmarked_students %}
+    <div class="card shadow-sm">
+        <div class="card-header bg-warning text-dark">
+            <h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Unmarked Students ({{ unmarked_students|length }})</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Student Name</th>
+                            <th>Course</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in unmarked_students %}
+                        <tr>
+                            <td><strong>{{ student.name }}</strong></td>
+                            <td>{{ student.course }}</td>
+                            <td>
+                                <a href="{% url 'mark_attendance' student.id %}" 
+                                   class="btn btn-sm btn-primary">
+                                    <i class="bi bi-check-circle"></i> Mark Attendance
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if not records and not unmarked_students %}
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> No students found. Please add students first.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+

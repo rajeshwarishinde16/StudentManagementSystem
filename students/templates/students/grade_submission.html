@@ -1,0 +1,111 @@
+{% extends 'students/base.html' %}
+
+{% block title %}Grade Submission - Student Management System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-star-fill"></i> Grade Submission</h1>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="row">
+            <!-- Submission Details -->
+            <div class="col-md-7">
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="bi bi-file-earmark-text"></i> Submission Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <h6 class="text-muted">Assignment</h6>
+                            <h5>{{ assignment.title }}</h5>
+                        </div>
+                        <div class="mb-3">
+                            <h6 class="text-muted">Student</h6>
+                            <p><strong>{{ submission.student_name }}</strong></p>
+                        </div>
+                        <div class="mb-3">
+                            <h6 class="text-muted">Submission Date</h6>
+                            <p>{{ submission.submission_date|date:"F d, Y H:i" }}</p>
+                        </div>
+                        <div class="mb-3">
+                            <h6 class="text-muted">Submission Text</h6>
+                            <div class="border rounded p-3 bg-light">
+                                {{ submission.submission_text|linebreaks }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grading Form -->
+            <div class="col-md-5">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="bi bi-pencil-square"></i> Grade This Submission</h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" action="{% url 'grade_submission' submission.id %}">
+                            {% csrf_token %}
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.marks_obtained.id_for_label }}" class="form-label">
+                                    <i class="bi bi-star"></i> Marks Obtained *
+                                </label>
+                                {{ form.marks_obtained }}
+                                <small class="text-muted">Out of {{ assignment.total_marks }} marks</small>
+                                {% if form.marks_obtained.errors %}
+                                    <div class="text-danger">{{ form.marks_obtained.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="{{ form.feedback.id_for_label }}" class="form-label">
+                                    <i class="bi bi-chat-left-text"></i> Feedback
+                                </label>
+                                {{ form.feedback }}
+                                <small class="text-muted">Optional feedback for the student</small>
+                                {% if form.feedback.errors %}
+                                    <div class="text-danger">{{ form.feedback.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            {% if submission.status == 'graded' %}
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle"></i> This submission has already been graded. You can update the grade and feedback.
+                            </div>
+                            {% endif %}
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-success">
+                                    <i class="bi bi-check-circle"></i> Save Grade
+                                </button>
+                                <a href="{% url 'assignment_detail' submission.assignment_id %}" class="btn btn-secondary">
+                                    <i class="bi bi-arrow-left"></i> Back to Assignment
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Current Grade (if already graded) -->
+                {% if submission.marks_obtained is not None %}
+                <div class="card mt-3">
+                    <div class="card-body">
+                        <h6 class="text-muted">Current Grade</h6>
+                        <h3 class="text-success">{{ submission.marks_obtained }}/{{ assignment.total_marks }}</h3>
+                        {% if submission.feedback %}
+                        <hr>
+                        <h6 class="text-muted">Previous Feedback</h6>
+                        <p>{{ submission.feedback }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,199 @@
+{% extends 'students/base.html' %}
+
+{% block title %}{{ assignment.title }} - Student Management System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h1><i class="bi bi-clipboard-check"></i> {{ assignment.title }}</h1>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'assignment_list' %}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Back to List
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Assignment Details -->
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> Assignment Details</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <h6 class="text-muted">Description</h6>
+                    <p>{{ assignment.description }}</p>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <h6 class="text-muted"><i class="bi bi-book"></i> Course</h6>
+                        <span class="badge bg-info">{{ assignment.course }}</span>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <h6 class="text-muted"><i class="bi bi-calendar"></i> Due Date</h6>
+                        <p>{{ assignment.due_date }}</p>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <h6 class="text-muted"><i class="bi bi-star"></i> Total Marks</h6>
+                        <p><strong>{{ assignment.total_marks }}</strong></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Submissions List -->
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-file-earmark-check"></i> Submissions ({{ submissions|length }})</h5>
+            </div>
+            <div class="card-body">
+                {% if submissions %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Student Name</th>
+                                <th>Submission Date</th>
+                                <th>Status</th>
+                                <th>Marks</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for submission in submissions %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>{{ submission.student_name }}</td>
+                                <td>{{ submission.submission_date|date:"M d, Y H:i" }}</td>
+                                <td>
+                                    {% if submission.status == 'graded' %}
+                                        <span class="badge bg-success">Graded</span>
+                                    {% elif submission.status == 'submitted' %}
+                                        <span class="badge bg-warning">Submitted</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Pending</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if submission.marks_obtained is not None %}
+                                        <strong>{{ submission.marks_obtained }}/{{ assignment.total_marks }}</strong>
+                                    {% else %}
+                                        <span class="text-muted">Not graded</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if is_admin or is_teacher %}
+                                    <a href="{% url 'grade_submission' submission.id %}" class="btn btn-sm btn-primary">
+                                        <i class="bi bi-pencil"></i> Grade
+                                    </a>
+                                    {% else %}
+                                    <span class="text-muted">N/A</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-inbox" style="font-size: 3rem; color: #ccc;"></i>
+                    <p class="text-muted mt-2">No submissions yet</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-md-4">
+        <!-- Statistics -->
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-graph-up"></i> Statistics</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span>Total Students:</span>
+                        <strong>{{ stats.total_students }}</strong>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span>Submitted:</span>
+                        <strong class="text-success">{{ stats.submitted }}</strong>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span>Graded:</span>
+                        <strong class="text-primary">{{ stats.graded }}</strong>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span>Pending:</span>
+                        <strong class="text-warning">{{ stats.pending }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-gear"></i> Actions</h5>
+                <div class="d-grid gap-2">
+                    <a href="{% url 'submit_assignment' assignment.id %}" class="btn btn-success">
+                        <i class="bi bi-upload"></i> Submit Assignment
+                    </a>
+                    {% if is_admin or is_teacher %}
+                    <a href="{% url 'edit_assignment' assignment.id %}" class="btn btn-warning">
+                        <i class="bi bi-pencil"></i> Edit Assignment
+                    </a>
+                    {% endif %}
+                    {% if is_admin %}
+                    <button type="button" 
+                            class="btn btn-danger" 
+                            data-bs-toggle="modal" 
+                            data-bs-target="#deleteModal">
+                        <i class="bi bi-trash"></i> Delete Assignment
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirm Delete</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete <strong>{{ assignment.title }}</strong>?</p>
+                <p class="text-danger"><i class="bi bi-exclamation-triangle"></i> This will also delete all submissions!</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form method="POST" action="{% url 'delete_assignment' assignment.id %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

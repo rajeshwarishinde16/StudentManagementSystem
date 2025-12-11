@@ -1,0 +1,132 @@
+{% extends 'students/base.html' %}
+
+{% block title %}Edit Student - Student Management System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-pencil-square"></i> Edit Student</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-body p-4">
+                <form method="POST" action="{% url 'edit_student' student_id %}" novalidate>
+                    {% csrf_token %}
+                    
+                    <!-- Name Field -->
+                    <div class="mb-3">
+                        <label for="{{ form.name.id_for_label }}" class="form-label">
+                            <i class="bi bi-person"></i> Student Name <span class="text-danger">*</span>
+                        </label>
+                        {{ form.name }}
+                        {% if form.name.errors %}
+                            <div class="text-danger mt-1">
+                                {% for error in form.name.errors %}
+                                    <small><i class="bi bi-exclamation-circle"></i> {{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Email Field -->
+                    <div class="mb-3">
+                        <label for="{{ form.email.id_for_label }}" class="form-label">
+                            <i class="bi bi-envelope"></i> Email Address <span class="text-danger">*</span>
+                        </label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                            <div class="text-danger mt-1">
+                                {% for error in form.email.errors %}
+                                    <small><i class="bi bi-exclamation-circle"></i> {{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Phone Field -->
+                    <div class="mb-3">
+                        <label for="{{ form.phone.id_for_label }}" class="form-label">
+                            <i class="bi bi-telephone"></i> Phone Number <span class="text-danger">*</span>
+                        </label>
+                        {{ form.phone }}
+                        {% if form.phone.errors %}
+                            <div class="text-danger mt-1">
+                                {% for error in form.phone.errors %}
+                                    <small><i class="bi bi-exclamation-circle"></i> {{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <small class="text-muted">Enter at least 10 digits</small>
+                    </div>
+
+                    <!-- Course Field -->
+                    <div class="mb-3">
+                        <label for="{{ form.course.id_for_label }}" class="form-label">
+                            <i class="bi bi-book"></i> Course <span class="text-danger">*</span>
+                        </label>
+                        {{ form.course }}
+                        {% if form.course.errors %}
+                            <div class="text-danger mt-1">
+                                {% for error in form.course.errors %}
+                                    <small><i class="bi bi-exclamation-circle"></i> {{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Grade Field -->
+                    <div class="mb-3">
+                        <label for="{{ form.grade.id_for_label }}" class="form-label">
+                            <i class="bi bi-award"></i> Grade <span class="text-danger">*</span>
+                        </label>
+                        {{ form.grade }}
+                        {% if form.grade.errors %}
+                            <div class="text-danger mt-1">
+                                {% for error in form.grade.errors %}
+                                    <small><i class="bi bi-exclamation-circle"></i> {{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <a href="{% url 'home' %}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle"></i> Update Student
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Student Info Card -->
+        <div class="card mt-4" style="background: linear-gradient(135deg, #1cc88a 0%, #13855c 100%); color: white;">
+            <div class="card-body">
+                <h5><i class="bi bi-info-circle"></i> Editing Student</h5>
+                <p class="mb-1"><strong>Current Name:</strong> {{ student.name }}</p>
+                <p class="mb-1"><strong>Enrolled:</strong> {{ student.enrollment_date|date:"F d, Y" }}</p>
+                <p class="mb-0"><small>Make your changes above and click "Update Student" to save.</small></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Add form validation feedback
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const form = this;
+        if (!form.checkValidity()) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        form.classList.add('was-validated');
+    });
+</script>
+{% endblock %}
+
